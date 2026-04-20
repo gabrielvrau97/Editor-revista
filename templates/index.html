@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formatador de Lições</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul:     #1A3A6B;
+      --azul-med: #3060A8;
+      --azul-ac:  #8AB4E8;
+      --azul-lt:  #E8F0FB;
+      --cinza:    #888899;
+      --texto:    #1E1E2E;
+      --branco:   #FFFFFF;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #F4F7FD;
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--azul);
+      padding: 36px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      border-bottom: 3px solid var(--azul-ac);
+    }
+
+    .licao-tag {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--azul-ac);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: bold;
+      color: var(--branco);
+      line-height: 1.2;
+    }
+
+    header p.subtitulo {
+      font-style: italic;
+      font-size: 14px;
+      color: #BBCCDD;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px 64px;
+      gap: 24px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--branco);
+      border-radius: 8px;
+      box-shadow: 0 2px 16px rgba(26,58,107,.10);
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--azul-lt);
+      border-bottom: 2px solid var(--azul-ac);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header .icon {
+      width: 30px; height: 30px;
+      background: var(--azul);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-header .icon svg { fill: var(--branco); width: 16px; height: 16px; }
+
+    .card-header h2 {
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--azul);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .card-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── DROP ZONE ── */
+    .dropzone {
+      border: 2px dashed var(--azul-ac);
+      border-radius: 8px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover { background: var(--azul-lt); border-color: var(--azul-med); }
+
+    .dropzone input[type=file] {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; cursor: pointer;
+    }
+
+    .dropzone-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+
+    .dropzone-label {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      color: var(--azul-med);
+      font-weight: bold;
+    }
+
+    .dropzone-hint {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: var(--cinza);
+      margin-top: 5px;
+    }
+
+    .file-selected {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--azul-lt);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: var(--azul);
+      font-weight: bold;
+      border: 1px solid var(--azul-ac);
+    }
+
+    .file-selected .remove-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--cinza);
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .file-selected .remove-btn:hover { color: #c0392b; }
+
+    /* ── ALERTAS ── */
+    .alerta {
+      display: none;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .alerta.erro  { background: #FBEAEC; color: #6B1A2A; border: 1px solid #E8A0AB; }
+    .alerta.ok    { background: #E0F4EB; color: #1B5E3B; border: 1px solid #7ECBA1; }
+
+    /* ── PROGRESS ── */
+    .progress-wrap { display: none; flex-direction: column; gap: 8px; }
+
+    .progress-label {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: var(--cinza);
+      text-align: center;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--azul-lt);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--azul-med);
+      border-radius: 99px;
+      animation: progress-indeterminate 1.4s ease infinite;
+    }
+
+    @keyframes progress-indeterminate {
+      0%   { width: 0%;  margin-left: 0%; }
+      50%  { width: 60%; margin-left: 20%; }
+      100% { width: 0%;  margin-left: 100%; }
+    }
+
+    /* ── BOTÃO PRINCIPAL ── */
+    .btn-processar {
+      background: var(--azul);
+      color: var(--branco);
+      border: none;
+      border-radius: 6px;
+      padding: 14px 20px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-processar:hover:not(:disabled) { background: var(--azul-med); }
+    .btn-processar:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── BOTÃO MODELO ── */
+    .btn-modelo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 20px;
+      background: none;
+      border: 2px solid var(--azul-ac);
+      border-radius: 6px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--azul-med);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .btn-modelo:hover {
+      background: var(--azul-lt);
+      color: var(--azul);
+      border-color: var(--azul-med);
+    }
+
+    /* ── INSTRUÇÕES ── */
+    .instrucoes {
+      width: 100%;
+      max-width: 560px;
+      background: var(--branco);
+      border-radius: 8px;
+      box-shadow: 0 2px 16px rgba(26,58,107,.07);
+      overflow: hidden;
+    }
+
+    .instrucoes-header {
+      background: var(--azul);
+      padding: 12px 20px;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--azul-ac);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .instrucoes-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .passo {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .passo-num {
+      background: var(--azul);
+      color: var(--branco);
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .passo-txt {
+      font-size: 13px;
+      color: var(--texto);
+      line-height: 1.55;
+    }
+
+    .passo-txt strong { color: var(--azul); }
+
+    .formato-tip {
+      background: var(--azul-lt);
+      border-left: 3px solid var(--azul-ac);
+      border-radius: 0 4px 4px 0;
+      padding: 10px 14px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: var(--azul-med);
+      line-height: 1.5;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--azul);
+      padding: 14px 24px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      color: #BBCCDD;
+      letter-spacing: .04em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="licao-tag">Formatador de Lições</span>
+  <h1>Editor de Lições</h1>
+  <p class="subtitulo">Envie seu arquivo e receba o Word formatado</p>
+</header>
+
+<main>
+
+  <!-- CARD PRINCIPAL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>
+      </div>
+      <h2>Processar Lição</h2>
+    </div>
+
+    <div class="card-body">
+
+      <!-- DROP ZONE -->
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="inputArquivo" accept=".txt,.docx" />
+        <span class="dropzone-icon">📄</span>
+        <div class="dropzone-label">Clique para selecionar ou arraste o arquivo</div>
+        <div class="dropzone-hint">Formatos aceitos: .txt · .docx — Máx. 10 MB</div>
+      </div>
+
+      <!-- ARQUIVO SELECIONADO -->
+      <div class="file-selected" id="fileSelected">
+        <span>📎</span>
+        <span id="fileName">arquivo.txt</span>
+        <button class="remove-btn" id="removeBtn" title="Remover">×</button>
+      </div>
+
+      <!-- ALERTAS -->
+      <div class="alerta erro" id="alertaErro"></div>
+      <div class="alerta ok"   id="alertaOk"></div>
+
+      <!-- PROGRESS -->
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-label">Processando, aguarde…</div>
+        <div class="progress-bar-bg"><div class="progress-bar"></div></div>
+      </div>
+
+      <!-- BOTÃO GERAR -->
+      <button class="btn-processar" id="btnProcessar" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 3l14 9-14 9V3z"/>
+        </svg>
+        Gerar Word Formatado
+      </button>
+
+      <!-- BOTÃO MODELO -->
+      <a class="btn-modelo" href="/modelo" download="MODELO-LICAO.txt">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5v-2z"/>
+        </svg>
+        Baixar modelo de arquivo (.txt)
+      </a>
+
+    </div>
+  </div>
+
+  <!-- INSTRUÇÕES -->
+  <div class="instrucoes">
+    <div class="instrucoes-header">Como usar</div>
+    <div class="instrucoes-body">
+      <div class="passo">
+        <div class="passo-num">1</div>
+        <div class="passo-txt">Baixe o <strong>modelo de arquivo</strong> clicando no botão acima e preencha com o conteúdo da sua lição.</div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">2</div>
+        <div class="passo-txt">Clique na área de upload ou arraste o arquivo preenchido (.txt ou .docx).</div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">3</div>
+        <div class="passo-txt">Clique em <strong>"Gerar Word Formatado"</strong> e aguarde.</div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">4</div>
+        <div class="passo-txt">O arquivo <strong>.docx</strong> pronto será baixado automaticamente.</div>
+      </div>
+      <div class="formato-tip">
+        <strong>Palavras-chave do modelo:</strong> LIÇÃO, TÍTULO, SUBTÍTULO, VERSÍCULO CHAVE, OBJETIVOS, TÓPICO, SUBTÓPICO, CONCLUSÃO, COMPLEMENTAR — todas seguidas de dois-pontos.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>Formatador de Lições · Editor de Documentos Word</footer>
+
+<script>
+  const dropzone     = document.getElementById('dropzone');
+  const inputArquivo = document.getElementById('inputArquivo');
+  const fileSelected = document.getElementById('fileSelected');
+  const fileName     = document.getElementById('fileName');
+  const removeBtn    = document.getElementById('removeBtn');
+  const btnProcessar = document.getElementById('btnProcessar');
+  const alertaErro   = document.getElementById('alertaErro');
+  const alertaOk     = document.getElementById('alertaOk');
+  const progressWrap = document.getElementById('progressWrap');
+
+  let arquivoSelecionado = null;
+
+  function mostrarArquivo(file) {
+    arquivoSelecionado = file;
+    fileName.textContent = file.name;
+    dropzone.style.display     = 'none';
+    fileSelected.style.display = 'flex';
+    btnProcessar.disabled = false;
+    esconderAlertas();
+  }
+
+  function limparArquivo() {
+    arquivoSelecionado = null;
+    inputArquivo.value = '';
+    dropzone.style.display     = '';
+    fileSelected.style.display = 'none';
+    btnProcessar.disabled = true;
+    esconderAlertas();
+  }
+
+  function esconderAlertas() {
+    alertaErro.style.display = 'none';
+    alertaOk.style.display   = 'none';
+  }
+
+  function mostrarErro(msg) {
+    alertaErro.textContent   = '⚠ ' + msg;
+    alertaErro.style.display = 'block';
+    alertaOk.style.display   = 'none';
+  }
+
+  function mostrarOk(msg) {
+    alertaOk.textContent     = '✓ ' + msg;
+    alertaOk.style.display   = 'block';
+    alertaErro.style.display = 'none';
+  }
+
+  inputArquivo.addEventListener('change', () => {
+    if (inputArquivo.files.length > 0) mostrarArquivo(inputArquivo.files[0]);
+  });
+
+  removeBtn.addEventListener('click', limparArquivo);
+
+  dropzone.addEventListener('dragover',  (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', ()  => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (!f) return;
+    const ext = f.name.split('.').pop().toLowerCase();
+    if (!['txt','docx'].includes(ext)) { mostrarErro('Formato inválido. Envie um arquivo .txt ou .docx.'); return; }
+    mostrarArquivo(f);
+  });
+
+  btnProcessar.addEventListener('click', async () => {
+    if (!arquivoSelecionado) return;
+    esconderAlertas();
+    btnProcessar.disabled      = true;
+    progressWrap.style.display = 'flex';
+
+    const formData = new FormData();
+    formData.append('arquivo', arquivoSelecionado);
+
+    try {
+      const resp = await fetch('/processar', { method: 'POST', body: formData });
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        throw new Error(data.erro || `Erro HTTP ${resp.status}`);
+      }
+      const blob = await resp.blob();
+      const cd   = resp.headers.get('Content-Disposition') || '';
+      const match = cd.match(/filename="?([^"]+)"?/);
+      const nomeSaida = match ? match[1] : 'licao_formatada.docx';
+      const url  = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = nomeSaida;
+      document.body.appendChild(link); link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      mostrarOk('Arquivo gerado e baixado com sucesso!');
+    } catch (err) {
+      mostrarErro(err.message || 'Falha ao processar o arquivo.');
+    } finally {
+      progressWrap.style.display = 'none';
+      btnProcessar.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>

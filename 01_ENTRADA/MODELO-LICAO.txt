@@ -1,0 +1,63 @@
+LIÇÃO: 1
+TÍTULO: Coloque aqui o título da lição
+SUBTÍTULO: Frase explicativa ou temática da lição
+PALETA: azul
+
+VERSÍCULO CHAVE: "Texto do versículo aqui." — Livro capítulo:versículo
+
+VERDADE NA PRÁTICA: Frase que resume a aplicação prática da lição.
+
+OBJETIVOS:
+- Primeiro objetivo da lição
+- Segundo objetivo da lição
+- Terceiro objetivo da lição
+
+REFERÊNCIAS: Gênesis 1:1-3; João 1:1-14
+
+LEITURA COMPLEMENTAR: Salmos 8; Provérbios 8:22-31
+
+---CONTEÚDO---
+
+INTRODUÇÃO: Escreva aqui os parágrafos de introdução.
+Cada linha vira um parágrafo separado no documento final.
+
+TÓPICO: 1 — Título do Primeiro Tópico
+Texto de desenvolvimento do primeiro tópico.
+
+SUBTÓPICO: 1.1  Subtítulo do subtópico
+Texto do subtópico aqui.
+
+SUBTÓPICO: 1.2  Outro subtópico
+Mais texto aqui.
+
+TÓPICO: 2 — Título do Segundo Tópico
+Desenvolvimento do segundo tópico.
+
+SUBTÓPICO: 2.1  Subtópico do segundo tópico
+Texto aqui.
+
+TÓPICO: 3 — Título do Terceiro Tópico
+Desenvolvimento do terceiro tópico.
+
+SUBTÓPICO: 3.1  Subtópico
+Texto aqui.
+
+CONCLUSÃO: Texto de conclusão da lição.
+Continue conforme necessário.
+
+COMPLEMENTAR: Desafio da Semana
+Escreva o desafio ou atividade aqui.
+
+COMPLEMENTAR: Perguntas para Reflexão
+1. Primeira pergunta de reflexão?
+2. Segunda pergunta?
+3. Terceira pergunta?
+
+---
+PALETAS DISPONÍVEIS:
+  azul    → use PALETA: azul
+  vinho   → use PALETA: vinho
+  verde   → use PALETA: verde
+  dourado → use PALETA: dourado
+  roxo    → use PALETA: roxo
+(Se não informar PALETA, o sistema escolhe automaticamente pelo número da lição)

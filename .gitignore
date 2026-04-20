@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+env/
+01_ENTRADA/*
+!01_ENTRADA/MODELO-LICAO.txt
+04_SAIDA/
+05_CARROSSEL/
+02_INSPIRACAO/
